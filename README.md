@@ -1,73 +1,55 @@
 # Lung and Colon Histopathology Classifier
 
-A deep-learning research project exploring automated classification of histopathological tissue images, with a browser-based inference demonstration.
+A five-class VGG-style CNN research prototype with browser-based TensorFlow.js inference.
 
-**[Live demonstration](https://sumanth-histology-classifier.pages.dev/)**
+**[Live demo](https://sumanth-histology-classifier.pages.dev/)** · **[Training notebook](notebooks/Histopathology_Classifier.ipynb)**
 
-> Research prototype only. Not a medical device and not intended for clinical diagnosis, treatment decisions, or patient care.
+> Research use only; not intended for clinical diagnosis.
 
-## Project overview
+## Model and dataset
 
-The application is designed to classify five tissue categories:
+| Property | Value |
+|---|---|
+| Dataset | LC25000 |
+| Images | 25,000 |
+| Training / validation / test | 20,000 / 2,500 / 2,500 |
+| Input | 224 × 224 RGB, raw 0–255 pixel values |
+| Architecture | 13 convolution layers, five pooling blocks, three dense layers |
+| Parameters | 21,154,245 |
+| Optimizer | Adamax, learning rate 0.001 |
+| Training epochs | 20 |
+| Browser weights | 21 shards, 84.62 MB total |
 
-- Lung adenocarcinoma
-- Lung squamous cell carcinoma
-- Normal lung tissue
-- Colon adenocarcinoma
-- Normal colon tissue
+Classes: colon adenocarcinoma, colon benign tissue, lung adenocarcinoma, lung benign tissue and lung squamous cell carcinoma.
 
-The research explores convolutional neural networks (CNNs) and DenseNet201. The deployment uses a trained Keras model converted to TensorFlow.js to run inference in the browser without a dedicated inference server.
+Dataset: [LC25000 on Kaggle](https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images). Dataset terms and attribution apply.
 
-## Architecture overview
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[Histopathology images] --> B[Preprocessing and augmentation]
-    B --> C[CNN training and evaluation]
-    C --> D[Trained Keras model]
-    D --> E[TensorFlow.js conversion]
-    E --> F[Browser-based inference]
-    G[User-selected image] --> F
-    F --> H[Five-class prediction scores]
+    A[RGB tissue tile] --> B[Resize 224 × 224]
+    B --> C[Five convolution blocks]
+    C --> D[Flatten and dense layers]
+    D --> E[Five-class softmax]
+    E --> F[Browser score visualization]
 ```
 
-This diagram describes the intended research-to-deployment workflow; the exact model configuration and preprocessing must be checked against the original notebook and exported model.
+The supplied browser export uses a custom TensorFlow.js loader with float32 weights. All 32 kernel and bias tensors were checked against the supplied HDF5 model and matched exactly. This establishes weight parity, not full inference or clinical validation.
 
-## Technology stack
+## Reproduce training
 
-| Component | Technology |
-| --- | --- |
-| Model development | Python, TensorFlow, Keras |
-| Research architectures | CNN, DenseNet201 |
-| Browser inference | TensorFlow.js |
-| Hosting | Cloudflare Pages |
+Install Python dependencies with `pip install -r requirements.txt`. Download LC25000 and set the environment variable `HISTOLOGY_DATA_DIR` to its lung_colon_image_set folder, or use the default Kaggle path. Open the notebook and run the cells in order in a GPU-capable environment.
 
-## Dataset
+The revised notebook corrects the historical use of the test generator for validation, evaluates complete partitions and avoids double softmax during inference. It has not been retrained. The historical 99.08% result is not an independent test estimate. Augmented source images may cross random splits; patient/source-grouped evaluation and external validation are needed.
 
-The project uses the LC25000 lung and colon histopathological image dataset, which contains 25,000 images across five categories. See the [dataset record](https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images) for access and dataset terms.
+## Deployment
 
-The full dataset is not intended to be bundled with this repository. The exact training sample count, split strategy, and evaluation protocol should be documented from the original notebook before publishing benchmark claims.
+The supplied static browser application is hosted on Cloudflare Pages. The original deployment bundle includes HTML, JavaScript, a sample image, a local TensorFlow.js library, a manifest and 21 binary shards. The deployment assets are not yet committed. The original HDF5 file is approximately 254 MB and is excluded from ordinary Git tracking.
 
-## Research
+## Research and attribution
 
-Associated manuscript: *Histopathological Image Classification Pipeline Using CNN and DenseNet201 for Lung and Colon Cancer Detection*.
+Portfolio contributor: Boyalla Sumanth Reddy, Amrita Vishwa Vidyapeetham.
 
-Reported acceptance: oral presentation at the 16th International Conference on Cloud Computing, Data Science and Engineering (CONFLUENCE 2026). Acceptance does not establish publication or indexing status.
+Associated collaborative manuscript: *Histopathological Image Classification Pipeline Using CNN and DenseNet201 for Lung and Colon Cancer Detection*, reported accepted for oral presentation at CONFLUENCE 2026. The supplied notebook implements the CNN only. Full research contributor attribution and redistribution permissions should be confirmed before publishing the original assets. No open-source license has been assigned.
 
-## Repository status
-
-This is the documentation-only initialization of the repository. The original application source, TensorFlow.js model manifest and weight shards, and training notebook have not yet been uploaded. The repository is not yet a standalone runnable distribution.
-
-After the original assets are added, preserve their relative paths and serve the static application over HTTP (for example, using `python -m http.server 8000` from the directory containing its entry page). Exact setup instructions will depend on the recovered files.
-
-## Limitations
-
-- Dataset-level classification performance is not evidence of clinical validity.
-- LC25000 includes augmented images; split provenance must be checked to assess potential leakage.
-- Prediction scores are not necessarily calibrated probabilities.
-- Independent external and patient-level validation is needed before any clinical consideration.
-- No benchmark metric is asserted for the deployed model until its evaluation artifacts are available.
-
-## Attribution and licensing
-
-Project contributor: Boyalla Sumanth Reddy, Amrita Vishwa Vidyapeetham. The associated manuscript is collaborative research; full coauthor attribution and source/model redistribution permissions should be confirmed before release. Dataset and third-party dependencies retain their respective terms. No open-source license has been assigned yet.
