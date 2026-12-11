@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local tooling
+node_modules/
+.wrangler/
+.netlify/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Raw training data and large original checkpoints (distribute separately if permitted)
+/data/
+/dataset/
+/datasets/
+*.h5
+*.keras
+*.zip
+
+# TensorFlow.js model.json and weight .bin shards are intentionally NOT ignored.
